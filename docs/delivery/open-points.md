@@ -32,6 +32,8 @@ suite, a day), **L** (design work or a cross-module change).
 | O16 | Config tests exercise only the decoder path; the encoder/registry rejection is not asserted directly, and the error-description test does not check the profile id and host in the message | Should | S | `Tests/YoChampsProvidersTests/ProviderConfigTests.swift` |
 | O17 | No `performSave` regression test proving Settings Save rejects a remote `http` base URL before the Keychain write | Should | S | `Sources/YoChampsMac/SettingsViewModel.swift`, `Tests/YoChampsMacTests/SettingsViewModelTests.swift` |
 | O18 | `ConversationRetention`'s doc comment promises no assistant answer without its question, which an odd legacy array can violate | Backlog | S | `Sources/YoChampsCore/Conversation/ConversationRetention.swift` |
+| O19 | Answers using `*italic*` or `<u>...</u>` render with literal markers: the parser only knows `**bold**`, `_italic_` and `~~strikethrough~~`, and V0 has no underline. Accept the common syntax / add underline, or steer the system prompt to the supported subset | Should | M | `Sources/YoChampsCore/Text/MarkdownParser.swift`, `Tests/YoChampsCoreTests/MarkdownParserTests.swift`; repro: `**negrito**, *itálico* e <u>sublinhado</u>` |
+| O20 | Intermittent HTTP 400 from the OpenCode Go gateway when a top-level `reasoning_effort` is sent for `deepseek-v4.1-flash`: `low`/`medium`/`high` failed first, then `low` connected with the same wire shape after PR #32 surfaced the raw error body. Root cause still unknown; decide whether a gateway-specific shape or gate is needed | Should | M | Settings A/B on 2026-11-19; PR [#32](https://github.com/yoAlves/yo-champs/pull/32); research report `reports/Effort no OpenCode Go.md` |
 
 ## Closed
 

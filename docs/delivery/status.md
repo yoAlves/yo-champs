@@ -39,6 +39,10 @@ because SwiftPM scans the source directory.
 [48328291200](https://github.com/yoAlves/yo-champs/actions/runs/48328291200) on
 the branch, with the unchanged workflow: green (4m2s).
 
+**CI guard:** `ci/ui-xcodeproj-regen` installs `xcodegen` and runs
+`make xcodeproj` before the suite; a warning step reports a stale committed
+project without failing the UI signal.
+
 ## v0.1.2 — provider reasoning effort (2026-11-19)
 
 **State:** release cut on `feature/provider-reasoning-effort`; merge and tag pending.

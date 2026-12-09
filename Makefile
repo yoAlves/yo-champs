@@ -12,7 +12,7 @@ MASCOTS_DIR := $(CONFIG_DIR)/Mascots
 INSTALLED_APP := $(HOME)/Applications/$(APP_NAME).app
 BUNDLE := $(ROOT)/.build/$(APP_NAME).app
 
-.PHONY: help bootstrap doctor build run demo test test-ui format lint secrets \
+.PHONY: help bootstrap doctor build run demo test test-ui xcodeproj format lint secrets \
 	mascot-validate verify ci pr-checks pr-checks-test deploy restart stop open logs config mascots \
 	install-hooks clean provider-check eval release-dry-run release \
 	reset-local new-mascot tag
@@ -42,6 +42,9 @@ test: ## Run unit and contract tests
 
 test-ui: ## Run XCUITest critical flow (requires full Xcode)
 	@./scripts/test-ui.sh
+
+xcodeproj: ## Regenerate YoChamps.xcodeproj from project.yml (requires xcodegen)
+	@cd "$(ROOT)" && xcodegen generate
 
 format: ## Format Swift sources with SwiftFormat
 	@swiftformat "$(ROOT)" --config "$(ROOT)/.swiftformat"

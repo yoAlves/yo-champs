@@ -23,5 +23,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      - name: install xcodegen
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: regenerate the UI project
+        run: make xcodeproj
+      - name: warn when the committed project is stale
+        run: |
+          if ! git diff --quiet -- YoChamps.xcodeproj; then
+            echo "::warning::YoChamps.xcodeproj is stale; run make xcodeproj and commit it"
+            git diff --stat -- YoChamps.xcodeproj
+          fi
       - name: make test-ui
         run: make test-ui

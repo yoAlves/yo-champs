@@ -45,6 +45,12 @@ for tool in swiftlint swiftformat gitleaks; do
     fi
 done
 
+if command -v xcodegen >/dev/null 2>&1; then
+    pass "xcodegen: $(xcodegen --version 2>/dev/null | head -n 1)"
+else
+    warn "xcodegen not found (make xcodeproj needs it; run make bootstrap)"
+fi
+
 if swift package --package-path "$ROOT" describe >/dev/null 2>&1; then
     pass "Package.swift parses"
 else

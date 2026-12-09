@@ -10,7 +10,7 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 missing=()
-for formula in swiftlint swiftformat gitleaks; do
+for formula in swiftlint swiftformat gitleaks xcodegen; do
     if ! brew list --formula "$formula" >/dev/null 2>&1; then
         missing+=("$formula")
     fi

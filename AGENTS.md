@@ -14,6 +14,7 @@ root of every session.
 | `make demo` | debug bundle with `MockProvider` and a fixture question |
 | `make test` | Swift Testing suites |
 | `make test-ui` | XCUITest critical flow (needs full Xcode) |
+| `make xcodeproj` | regenerate the UI-test Xcode project from `project.yml` |
 | `make format` / `make lint` | SwiftFormat / SwiftLint strict |
 | `make secrets` | gitleaks over the working tree |
 | `make mascot-validate` | validate default + local mascot packs |

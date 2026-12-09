@@ -11,6 +11,10 @@ until the public contract stabilizes.
 
 ## [Unreleased]
 
+### Changed
+
+- The `ui` workflow regenerates `YoChamps.xcodeproj` from `project.yml` before the XCUITest run; `make xcodeproj` exposes the same step locally.
+
 ### Fixed
 
 - The `ui` XCUITest build includes `CompanionAgentFactory.swift` again; `YoChamps.xcodeproj` is regenerated from `project.yml`.

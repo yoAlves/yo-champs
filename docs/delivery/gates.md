@@ -52,7 +52,11 @@ schedule. The required `app + gates (macos)` job already has full Xcode; it does
 not run the XCUITest suite because that suite needs a foreground GUI session
 (the app is an accessory app, and cases click the status item and switch to
 Finder) and is slower and flakier than the gate set. So the UI suite runs on
-demand and nightly as a signal. A red `ui` run is not a merge blocker: required
+demand and nightly as a signal. The job installs `xcodegen` and runs
+`make xcodeproj` before `make test-ui`, so the job always builds the project
+from `project.yml`. Local runs still use the committed project; after adding or
+removing a Mac source, run `make xcodeproj` and commit the regenerated project.
+A red `ui` run is not a merge blocker: required
 PR checks remain `core (linux)` and `app + gates (macos)`. If the hosted runner
 cannot run the suite headlessly, keep the workflow manual-only and record the
 limitation in `status.md`; never weaken the local `make test-ui` gate to make it

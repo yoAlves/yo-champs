@@ -5,6 +5,7 @@
 # installed instance first (`make stop`): the suite is order-sensitive and a
 # second app with the same bundle id confuses the status-item/hotkey cases.
 # The Xcode project is committed, so no generator is needed at test time.
+# The `ui` CI job regenerates it from project.yml before running this script.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -11,6 +11,7 @@
 		29907D57CE39194D093DBE94 /* MascotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A9B38EE986529B57A53E82 /* MascotRenderer.swift */; };
 		4A66385645F467235C073C3D /* AppWiring.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9A1BD7E40676D8DDC75A44 /* AppWiring.swift */; };
 		5949AA34E7D70A53BA0D69F4 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCAEB33BF2D1444633EC8F0 /* AskView.swift */; };
+		5F0FDB2A00FEEB889BBCBF07 /* CompanionAgentFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 670075BE0C2DC724C0FC5146 /* CompanionAgentFactory.swift */; };
 		63572230902B51DC134490FD /* YoChampsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2214BD8A99D84060357D2BA /* YoChampsUITests.swift */; };
 		6396965F2AF5AD96ED38F36D /* MascotPackLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156C9132DCC4F47A885DAD1E /* MascotPackLoader.swift */; };
 		6743A86D799682858904C3C0 /* YoChampsProviders in Frameworks */ = {isa = PBXBuildFile; productRef = BC616AC8F3BFF204C5808750 /* YoChampsProviders */; };
@@ -47,6 +48,7 @@
 		5AFE97C9DFE7122A87491182 /* SelectableMarkdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectableMarkdownText.swift; sourceTree = "<group>"; };
 		652BF9429ED53FADAD27E32F /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
 		66A3E48DC836A9C7B72FBB65 /* AskPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskPanel.swift; sourceTree = "<group>"; };
+		670075BE0C2DC724C0FC5146 /* CompanionAgentFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionAgentFactory.swift; sourceTree = "<group>"; };
 		7334E8100D7E60A42D18D04F /* SettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPanel.swift; sourceTree = "<group>"; };
 		76365F040B8EF6C06266C3D8 /* Mascots */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Mascots; path = Resources/Mascots; sourceTree = SOURCE_ROOT; };
 		8D46016F2790F1D570741763 /* YoChampsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YoChampsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,6 +82,7 @@
 				FC9A1BD7E40676D8DDC75A44 /* AppWiring.swift */,
 				66A3E48DC836A9C7B72FBB65 /* AskPanel.swift */,
 				CCCAEB33BF2D1444633EC8F0 /* AskView.swift */,
+				670075BE0C2DC724C0FC5146 /* CompanionAgentFactory.swift */,
 				53C51D3906A7FD622A75C680 /* CompanionViewModel.swift */,
 				652BF9429ED53FADAD27E32F /* KeychainSecretStore.swift */,
 				156C9132DCC4F47A885DAD1E /* MascotPackLoader.swift */,
@@ -259,6 +262,7 @@
 				4A66385645F467235C073C3D /* AppWiring.swift in Sources */,
 				1C2A7D30A20C59AC06375FF3 /* AskPanel.swift in Sources */,
 				5949AA34E7D70A53BA0D69F4 /* AskView.swift in Sources */,
+				5F0FDB2A00FEEB889BBCBF07 /* CompanionAgentFactory.swift in Sources */,
 				CAFEFC78E0EFB3372AE393D3 /* CompanionViewModel.swift in Sources */,
 				B1498AE36BF2FC9DCF11B634 /* KeychainSecretStore.swift in Sources */,
 				6396965F2AF5AD96ED38F36D /* MascotPackLoader.swift in Sources */,

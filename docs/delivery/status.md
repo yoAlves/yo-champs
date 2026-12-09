@@ -1,6 +1,6 @@
 # Status
 
-## Current state (2026-11-19)
+## Current state (2026-12-09)
 
 **Version:** 0.1.2 — release cut on `feature/provider-reasoning-effort`; tag
 `v0.1.2` follows the merge. The previous release is `v0.1.1` on `fdbda00`.
@@ -10,7 +10,9 @@ post-release backlog (release ruling in `milestones/M4.md`).
 copy on select, multi-turn persisted context (the visible transcript starts
 fresh), embedded Champ with the avatar in the header, Settings/Keychain,
 resizable Ask window.
-**Gate:** `make verify` and `make test-ui` green on `main` (evidence below).
+**Gate:** `make verify` and `make test-ui` green on `main` (evidence below);
+the `ui` workflow nightly signal is green again after the xcodeproj sync fix
+(`f5a1bfe`).
 **Open points:** tracked with severity and size in
 [`open-points.md`](open-points.md); no `Critical` points remain — the cross-host
 redirect guard landed in PR [#28](https://github.com/yoAlves/yo-champs/pull/28)
@@ -18,6 +20,24 @@ redirect guard landed in PR [#28](https://github.com/yoAlves/yo-champs/pull/28)
 plus O16/O17 are the next refinement round.
 **Open:** evals, injection fixtures, performance report, `make release-dry-run`,
 recorded demo, public checklist. V0.1 features stay out of this release.
+
+## UI gate — xcodeproj drift (2026-12-09)
+
+**Problem:** the committed `YoChamps.xcodeproj` missed
+`Sources/YoChampsMac/CompanionAgentFactory.swift`, added in `9f7aadc` (PR
+[#31](https://github.com/yoAlves/yo-champs/pull/31)). `xcodebuild` failed at
+`YoChampsApp.swift:226` and every nightly `ui` run since 2026-11-20 was red
+(18 runs; the last green was run 1 on 2026-11-19). `make verify` never saw it
+because SwiftPM scans the source directory.
+
+**Fix:** `fix/ui-xcodeproj-sync` (`f5a1bfe`) regenerates the project from
+`project.yml` with `xcodegen generate`; the source list gains exactly the
+`CompanionAgentFactory.swift` entries.
+
+**Gate:** `make test-ui` local: 10 cases, 0 failures, `** TEST SUCCEEDED **`
+(~78 s); `ui` run
+[48328291200](https://github.com/yoAlves/yo-champs/actions/runs/48328291200) on
+the branch, with the unchanged workflow: green (4m2s).
 
 ## v0.1.2 — provider reasoning effort (2026-11-19)
 

@@ -11,6 +11,10 @@ until the public contract stabilizes.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `ui` XCUITest build includes `CompanionAgentFactory.swift` again; `YoChamps.xcodeproj` is regenerated from `project.yml`.
+
 ## [0.1.2] - 2026-11-19
 
 ### Added

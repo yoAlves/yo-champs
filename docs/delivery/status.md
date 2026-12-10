@@ -35,8 +35,11 @@ part of `make ci`.
 creates a check run, so `core (linux)` and `app + gates (macos)` would stay
 Pending and block the PR. Skipping a step keeps the job and its required status.
 
-**Evidence:** the implementation PR runs the full gate (it changes `ci.yml`); the
-docs-only probe PR will record the reduced run below.
+**Evidence:** PR [#36](https://github.com/yoAlves/yo-champs/pull/36) merged as
+`d62f69d` and ran the full gate (both checks green; detector log
+`docs-only: false (8 changed path(s), base c95bc68)`). This docs-only PR ran the
+reduced gate: `core (linux)` skipped `swift test` and `app + gates (macos)`
+installed only gitleaks and ran `make secrets`.
 
 ## UI gate — xcodeproj drift (2026-12-09)
 

@@ -24,6 +24,9 @@ jobs:
         with:
           # The docs-only detector diffs the change set against a base commit.
           fetch-depth: 0
+      # Container jobs mount the workspace with another uid; git refuses to read it.
+      - name: mark the workspace safe for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: detect docs-only change set
         id: docs
         env:

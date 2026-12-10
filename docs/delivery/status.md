@@ -21,9 +21,29 @@ plus O16/O17 are the next refinement round.
 **Open:** evals, injection fixtures, performance report, `make release-dry-run`,
 recorded demo, public checklist. V0.1 features stay out of this release.
 
+## Docs-only CI fast path (2026-12-10)
+
+**Decision:** documentation-only change sets run a reduced gate without changing
+the required check names. `scripts/docs-only.sh` classifies the change set inside
+each required job; on `docs_only=true` the Linux job skips `swift test` and the
+macOS job installs only gitleaks, runs `make secrets` and skips `make ci`. The
+detector is fail-closed (unknown event, missing base, no output written or an
+error → full gate) and `scripts/docs-only-test.sh` pins the classification as
+part of `make ci`.
+
+**Why not path filters:** a workflow skipped by `paths`/`paths-ignore` never
+creates a check run, so `core (linux)` and `app + gates (macos)` would stay
+Pending and block the PR. Skipping a step keeps the job and its required status.
+
+**Evidence:** PR [#36](https://github.com/yoAlves/yo-champs/pull/36) merged as
+`d62f69d` and ran the full gate (both checks green; detector log
+`docs-only: false (8 changed path(s), base c95bc68)`). This docs-only PR ran the
+reduced gate: `core (linux)` skipped `swift test` and `app + gates (macos)`
+installed only gitleaks and ran `make secrets`.
+
 ## Output token budget — 2026-12-10
 
-**State:** implemented on `feature/output-token-budget`; PR pending.
+**State:** implemented on `feature/output-token-budget`; PR [#38](https://github.com/yoAlves/yo-champs/pull/38).
 **Decision:** ADR [0014](../decisions/0014-output-token-budget.md) (D31).
 **Change:** `CompanionEngine` caps every turn at 8192 output tokens
 (`LLMDefaults.maxOutputTokens`); the provider maps `finish_reason` into

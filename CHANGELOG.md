@@ -19,6 +19,7 @@ until the public contract stabilizes.
 ### Added
 
 - Token usage from the provider is logged locally (privacy-private) for diagnostics; nothing is persisted.
+- Docs-only change sets run a reduced CI gate: `swift test` is skipped and macOS runs only `make secrets`; required check names and the full gate for code changes are unchanged.
 
 ### Fixed
 

@@ -20,13 +20,19 @@ root of every session.
 | `make mascot-validate` | validate default + local mascot packs |
 | `make verify` | gate: lint, test, build, pack, secrets |
 | `make provider-check` | real SSE client against a local stub |
-| `make ci` | exactly what GitHub Actions runs (`verify` + `provider-check` + `pr-checks-test`) |
+| `make ci` | what GitHub Actions runs for code changes (`verify` + `provider-check` + `pr-checks-test` + `docs-only-test`); docs-only runs `make secrets` only |
 | `make pr-checks PR=<number> [TIMEOUT=<seconds>]` | wait for a PR's checks (bounded watch; ≈155s precheck/registration budget + TIMEOUT) |
 | `make pr-checks-test` | deterministic suite for the watcher (fake `gh`, no network) |
+| `make docs-only-test` | deterministic suite for the docs-only CI detector |
 | `make deploy` | local release install to `~/Applications` and open |
 | `make restart` / `make stop` / `make open` / `make logs` | app lifecycle |
 
 Never claim a gate passed without pasting the command and its output.
+
+Docs-only change sets — `docs/`, `reports/`, `research_notes/`, root `*.md` and
+`LICENSE` — run a reduced CI gate: `core (linux)` skips `swift test` and macOS
+runs `make secrets` only. The required check names do not change, and the
+detector fails closed, so anything else runs the full gate.
 
 ## Layout
 

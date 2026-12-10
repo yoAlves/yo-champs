@@ -21,7 +21,8 @@ struct MockProviderContractTests {
         try await ProviderContract.streamsAnswer(
             provider,
             request: request,
-            expectedDeltas: ["one ", "two ", "three"]
+            expectedDeltas: ["one ", "two ", "three"],
+            expectedFinish: .stop
         )
     }
 

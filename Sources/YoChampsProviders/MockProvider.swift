@@ -49,7 +49,7 @@ public struct MockProvider: LLMProvider {
                             }
                             continuation.yield(.textDelta(chunk))
                         }
-                        continuation.yield(.done)
+                        continuation.yield(.done(.stop))
                         continuation.finish()
                     }
                 } catch {

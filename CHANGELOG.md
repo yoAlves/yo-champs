@@ -14,6 +14,11 @@ until the public contract stabilizes.
 ### Changed
 
 - The `ui` workflow regenerates `YoChamps.xcodeproj` from `project.yml` before the XCUITest run; `make xcodeproj` exposes the same step locally.
+- Turns cap their output at 8192 tokens; a cut answer shows a quiet note instead of streaming to the provider default.
+
+### Added
+
+- Token usage from the provider is logged locally (privacy-private) for diagnostics; nothing is persisted.
 - Docs-only change sets run a reduced CI gate: `swift test` is skipped and macOS runs only `make secrets`; required check names and the full gate for code changes are unchanged.
 
 ### Fixed

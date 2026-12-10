@@ -220,5 +220,6 @@ struct SettingsViewModelTests {
         let object = try JSONSerialization.jsonObject(with: requests[0].body) as? [String: Any]
         #expect(object?["model"] as? String == "m")
         #expect(object?["reasoning_effort"] as? String == "low")
+        #expect(object?["max_tokens"] as? Int == 8192)
     }
 }

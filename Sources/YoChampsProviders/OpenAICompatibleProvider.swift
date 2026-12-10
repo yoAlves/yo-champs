@@ -40,6 +40,14 @@ private enum Retryable: Error {
     case server(Int)
 }
 
+private struct StreamOptions: Encodable {
+    let includeUsage: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case includeUsage = "include_usage"
+    }
+}
+
 private struct ChatRequest: Encodable {
     let model: String
     let messages: [LLMMessage]
@@ -47,21 +55,46 @@ private struct ChatRequest: Encodable {
     let maxTokens: Int?
     let temperature: Double?
     let reasoningEffort: String?
+    let streamOptions: StreamOptions
 
     enum CodingKeys: String, CodingKey {
         case model, messages, stream
         case maxTokens = "max_tokens"
         case temperature
         case reasoningEffort = "reasoning_effort"
+        case streamOptions = "stream_options"
     }
 }
 
 private struct ChatChunk: Decodable {
     let choices: [ChatChoice]
+    let usage: ChatUsage?
+}
+
+private struct ChatUsage: Decodable {
+    let promptTokens: Int?
+    let completionTokens: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case promptTokens = "prompt_tokens"
+        case completionTokens = "completion_tokens"
+    }
+}
+
+private extension ChatChunk {
+    var llmUsage: LLMUsage? {
+        usage.map { LLMUsage(promptTokens: $0.promptTokens, completionTokens: $0.completionTokens) }
+    }
 }
 
 private struct ChatChoice: Decodable {
     let delta: ChatDelta?
+    let finishReason: String?
+
+    enum CodingKeys: String, CodingKey {
+        case delta
+        case finishReason = "finish_reason"
+    }
 }
 
 private struct ChatDelta: Decodable {
@@ -146,6 +179,8 @@ public struct OpenAICompatibleProvider: LLMProvider {
         var decoder = SSEDecoder()
         var buffer: [UInt8] = []
         var hasContent = false
+        var finishReason = FinishReason.other(nil)
+        var usage: LLMUsage?
 
         func handle(_ events: [SSEEvent]) throws {
             for event in events {
@@ -164,6 +199,12 @@ public struct OpenAICompatibleProvider: LLMProvider {
                             hasContent = true
                             continuation.yield(.textDelta(content))
                         }
+                        if let wire = choice.finishReason {
+                            finishReason = Self.finishReason(from: wire)
+                        }
+                    }
+                    if let chunkUsage = chunk.llmUsage {
+                        usage = chunkUsage
                     }
                 }
             }
@@ -183,8 +224,21 @@ public struct OpenAICompatibleProvider: LLMProvider {
         guard hasContent else {
             throw LLMError.emptyResponse
         }
+        if let usage {
+            continuation.yield(.usage(usage))
+        }
         // Terminal event last, and never before validation succeeded.
-        continuation.yield(.done)
+        continuation.yield(.done(finishReason))
+    }
+
+    private static func finishReason(from wire: String) -> FinishReason {
+        switch wire {
+        case "stop": .stop
+        case "length": .length
+        case "content_filter": .contentFilter
+        case "tool_calls": .toolCalls
+        default: .other(wire)
+        }
     }
 
     private static func httpRequest(
@@ -197,7 +251,8 @@ public struct OpenAICompatibleProvider: LLMProvider {
             stream: true,
             maxTokens: request.maxTokens,
             temperature: request.temperature,
-            reasoningEffort: request.reasoningEffort
+            reasoningEffort: request.reasoningEffort,
+            streamOptions: StreamOptions(includeUsage: true)
         )
         let data = try JSONEncoder().encode(body)
         var headers = ["Content-Type": "application/json"]

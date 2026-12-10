@@ -17,7 +17,7 @@ struct PrivacyPayloadTests {
         )
     }
 
-    @Test("body carries only model, messages, stream, max_tokens, temperature")
+    @Test("body carries only model, messages, stream, max_tokens, temperature, stream_options")
     func payloadKeys() async throws {
         let transport = FakeTransport()
         await transport.enqueue(status: 200, sse: sse)
@@ -39,11 +39,14 @@ struct PrivacyPayloadTests {
         let object = try #require(
             try JSONSerialization.jsonObject(with: httpRequest.body) as? [String: Any]
         )
-        #expect(Set(object.keys) == ["model", "messages", "stream", "max_tokens", "temperature"])
+        #expect(Set(object.keys) == ["model", "messages", "stream", "max_tokens", "temperature", "stream_options"])
         #expect(object["model"] as? String == "privacy-model")
         #expect(object["stream"] as? Bool == true)
         #expect(object["max_tokens"] as? Int == 256)
         #expect(object["temperature"] as? Double == 0.2)
+        let streamOptions = try #require(object["stream_options"] as? [String: Any])
+        #expect(Set(streamOptions.keys) == ["include_usage"])
+        #expect(streamOptions["include_usage"] as? Bool == true)
 
         let messages = try #require(object["messages"] as? [[String: Any]])
         #expect(messages.map { $0["role"] as? String } == ["system", "user"])
@@ -99,7 +102,8 @@ struct PrivacyPayloadTests {
         let object = try #require(
             try JSONSerialization.jsonObject(with: httpRequest.body) as? [String: Any]
         )
-        #expect(Set(object.keys) == ["model", "messages", "stream"])
+        #expect(Set(object.keys) == ["model", "messages", "stream", "stream_options"])
+        #expect(object["stream_options"] is [String: Any])
         #expect(httpRequest.headers == [
             "Content-Type": "application/json",
             "X-Title": "YoChamps",

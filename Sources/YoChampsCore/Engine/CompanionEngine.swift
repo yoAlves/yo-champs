@@ -83,24 +83,11 @@ public actor CompanionEngine {
             let request = LLMRequest(
                 model: agent.model,
                 messages: messages,
+                maxTokens: LLMDefaults.maxOutputTokens,
                 reasoningEffort: agent.reasoningEffort
             )
 
-            var answer = ""
-            var isStreaming = false
-            for try await event in provider.stream(request) {
-                switch event {
-                case let .textDelta(delta):
-                    if !isStreaming {
-                        isStreaming = true
-                        emit.yield(.state(.streaming))
-                    }
-                    answer += delta
-                    emit.yield(.textDelta(delta))
-                case .usage, .done:
-                    break
-                }
-            }
+            let (answer, finishReason) = try await streamAnswer(request, emit: emit)
             // A cancelled iterator can end without throwing; this catches it
             // before the turn is written.
             try Task.checkCancellation()
@@ -113,6 +100,9 @@ public actor CompanionEngine {
             let finalState: CompanionState = answer
                 .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .confused : .happy
             emit.yield(.state(finalState))
+            if finishReason == .length {
+                emit.yield(.truncated)
+            }
             emit.yield(.completed)
         } catch is CancellationError {
             emit.yield(.state(.idle))
@@ -126,6 +116,33 @@ public actor CompanionEngine {
         if active?.id == turnID {
             active = nil
         }
+    }
+
+    /// Consumes one provider stream, forwarding deltas and usage, and returns
+    /// the assembled answer with the provider's stop reason.
+    private func streamAnswer(
+        _ request: LLMRequest,
+        emit: AsyncStream<CompanionEvent>.Continuation
+    ) async throws -> (answer: String, finishReason: FinishReason) {
+        var answer = ""
+        var isStreaming = false
+        var finishReason = FinishReason.other(nil)
+        for try await event in provider.stream(request) {
+            switch event {
+            case let .textDelta(delta):
+                if !isStreaming {
+                    isStreaming = true
+                    emit.yield(.state(.streaming))
+                }
+                answer += delta
+                emit.yield(.textDelta(delta))
+            case let .usage(usage):
+                emit.yield(.usage(usage))
+            case let .done(reason):
+                finishReason = reason
+            }
+        }
+        return (answer, finishReason)
     }
 
     private static func displayMessage(for error: Error) -> String {

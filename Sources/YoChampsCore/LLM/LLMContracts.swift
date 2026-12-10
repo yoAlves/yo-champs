@@ -52,10 +52,20 @@ public struct LLMUsage: Codable, Sendable, Equatable {
     }
 }
 
+/// Normalized reason the provider stopped a completion. Wire values map in the
+/// provider boundary; an unknown value keeps its raw form for diagnostics.
+public enum FinishReason: Sendable, Equatable {
+    case stop
+    case length
+    case contentFilter
+    case toolCalls
+    case other(String?)
+}
+
 public enum LLMEvent: Sendable, Equatable {
     case textDelta(String)
     case usage(LLMUsage)
-    case done
+    case done(FinishReason)
 }
 
 public enum LLMError: Error, Sendable, Equatable, CustomStringConvertible {

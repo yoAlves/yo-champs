@@ -32,18 +32,31 @@ let request = LLMRequest(
 
 let requestTask = Task {
     var answer = ""
+    var finish: FinishReason?
+    var usage: LLMUsage?
     for try await event in provider.stream(request) {
-        if case let .textDelta(delta) = event {
+        switch event {
+        case let .textDelta(delta):
             answer += delta
+        case let .usage(value):
+            usage = value
+        case let .done(reason):
+            finish = reason
         }
     }
-    return answer
+    return (answer, finish, usage)
 }
 
 do {
-    let answer = try await requestTask.value
+    let (answer, finish, usage) = try await requestTask.value
     guard answer == "Hello from stub" else {
         fail("unexpected answer: \(answer)")
+    }
+    guard finish == .stop else {
+        fail("unexpected finish reason: \(String(describing: finish))")
+    }
+    guard usage?.promptTokens == 3, usage?.completionTokens == 4 else {
+        fail("unexpected usage: \(String(describing: usage))")
     }
 } catch {
     fail("provider request failed: \(String(describing: error))")

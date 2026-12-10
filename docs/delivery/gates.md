@@ -29,8 +29,8 @@ The single automated gate. It runs, in order:
 
 `make provider-check` is the M2 integration check: it runs the real streaming
 client against a local SSE stub and verifies that a cross-host redirect is not
-followed. `make ci` (macOS) runs `verify` followed by
-`provider-check` and `pr-checks-test`; `make verify` alone does not start the
+followed. `make ci` (macOS) runs `verify` followed by `provider-check`,
+`pr-checks-test` and `docs-only-test`; `make verify` alone does not start the
 stub. XCUITest still waits for full Xcode. UI validation never uses MCP.
 
 ## CI
@@ -40,11 +40,45 @@ stub. XCUITest still waits for full Xcode. UI validation never uses MCP.
 - **core (linux):** `swift test` on a Swift 6.2 container. The macOS targets are
   excluded in `Package.swift` on non-Apple platforms.
 - **app + gates (macos):** installs SwiftLint/SwiftFormat/gitleaks and runs
-  `make ci`, i.e. `make verify` + `make provider-check`.
+  `make ci`, i.e. `make verify` + `make provider-check` + `make pr-checks-test`
+  + `make docs-only-test`.
 
 CI green means the workflow passed on the remote. A local `make ci` run is
 evidence of the same commands, but not of the remote result; record which one
 was observed.
+
+### Docs-only change sets
+
+A change set that touches only documentation runs a reduced gate. Both required
+jobs always run and always report their status; only the expensive steps are
+skipped:
+
+- The first `run` step of each job (after checkout) runs `scripts/docs-only.sh`,
+  which writes `docs_only=true` only when every changed path is under `docs/`,
+  `reports/` or `research_notes/`, or is a root-level `*.md` (e.g. `AGENTS.md`,
+  `CHANGELOG.md`, `README.md`) or `LICENSE`. Anything else — `.github/**`,
+  `scripts/**`, `Package.swift`, `project.yml`, `Resources/**`, a nested `.md` —
+  runs the full gate.
+- `core (linux)` skips `swift test`. `app + gates (macos)` installs only
+  gitleaks, runs `make secrets` and skips `make ci`.
+
+The detector is **fail-closed**: an unknown event, a missing or unfetchable base
+commit, an absent output or any unexpected value all mean the full gate runs; a
+failing `git diff` fails the job instead of turning it green.
+`scripts/docs-only-test.sh` pins the classification with throwaway repositories
+and is part of `make ci` (`make docs-only-test`).
+
+Workflow-level `paths`/`paths-ignore` filters are deliberately not used: a
+skipped workflow never creates a check run, so the required checks stay
+"Pending" and block the pull request. Skipping a *step* keeps the job and its
+required status. Job-level `if:` skips do report success, but a job skipped
+because a dependency failed also reports success, so a `needs`-based gate could
+go green when detection breaks; the detector therefore runs inside each required
+job. Branch protection keeps the same two check names and needs no change.
+
+Like the rest of the gate, the detector runs from the checked-out revision: a
+change set that edits `scripts/docs-only.sh` or `.github/workflows/ci.yml` can
+weaken its own gate, so those changes are reviewed as code.
 
 `.github/workflows/ui.yml` is a separate, **non-required** workflow: it runs
 `make test-ui` on `macos-15-intel` on `workflow_dispatch` and on a nightly

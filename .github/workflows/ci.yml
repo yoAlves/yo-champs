@@ -21,8 +21,23 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The docs-only detector diffs the change set against a base commit.
+          fetch-depth: 0
+      - name: detect docs-only change set
+        id: docs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: ./scripts/docs-only.sh
       - name: swift test
+        if: steps.docs.outputs.docs_only != 'true'
         run: swift test
+      - name: skip swift test (docs-only)
+        if: steps.docs.outputs.docs_only == 'true'
+        run: |
+          echo "docs-only change set: swift test skipped"
 
   macos:
     name: app + gates (macos)
@@ -30,7 +45,26 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: install tools
-        run: brew install swiftlint swiftformat gitleaks
+        with:
+          fetch-depth: 0
+      - name: detect docs-only change set
+        id: docs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: ./scripts/docs-only.sh
+      - name: install gitleaks
+        run: brew install gitleaks
+      - name: install swiftlint and swiftformat
+        if: steps.docs.outputs.docs_only != 'true'
+        run: brew install swiftlint swiftformat
+      - name: make secrets
+        run: make secrets
       - name: make ci
+        if: steps.docs.outputs.docs_only != 'true'
         run: make ci
+      - name: skip build gate (docs-only)
+        if: steps.docs.outputs.docs_only == 'true'
+        run: |
+          echo "docs-only change set: lint, test, build and provider checks skipped"

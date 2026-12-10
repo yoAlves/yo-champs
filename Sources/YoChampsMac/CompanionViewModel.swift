@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import YoChampsCore
 
@@ -15,6 +16,8 @@ final class CompanionViewModel: ObservableObject {
         /// show the waiting indicator immediately, before the async
         /// `.thinking` event arrives.
         var isPending: Bool
+        /// The provider stopped at the output-token cap.
+        var isTruncated = false
     }
 
     @Published var question = ""
@@ -28,6 +31,7 @@ final class CompanionViewModel: ObservableObject {
 
     private let engineProvider: EngineProvider
     private var turn: Task<Void, Never>?
+    private let logger = Logger(subsystem: "com.yurioliveira.yochamps", category: "ask")
 
     init(engineProvider: @escaping EngineProvider) {
         self.engineProvider = engineProvider
@@ -115,6 +119,14 @@ final class CompanionViewModel: ObservableObject {
         case let .textDelta(delta):
             if !turns.isEmpty {
                 turns[turns.count - 1].answer += delta
+            }
+        case let .usage(usage):
+            let prompt = usage.promptTokens ?? -1
+            let completion = usage.completionTokens ?? -1
+            logger.info("turn tokens prompt=\(prompt, privacy: .private) completion=\(completion, privacy: .private)")
+        case .truncated:
+            if !turns.isEmpty {
+                turns[turns.count - 1].isTruncated = true
             }
         case .completed, .cancelled:
             settleLastTurn()

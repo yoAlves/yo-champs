@@ -7,10 +7,11 @@ import YoChampsCore
 @Suite("CompanionViewModel")
 struct CompanionViewModelTests {
     private func makeViewModel(
-        _ modes: ScriptedProvider.Mode...
+        _ modes: ScriptedProvider.Mode...,
+        finishReason: FinishReason = .stop
     ) -> CompanionViewModel {
         let engine = CompanionEngine(
-            provider: ScriptedProvider(modes),
+            provider: ScriptedProvider(modes, finishReason: finishReason),
             agent: AgentDefinition(
                 id: "champ",
                 name: "Champ",
@@ -102,6 +103,19 @@ struct CompanionViewModelTests {
         #expect(model.turns[0].answer == "part")
         #expect(model.turns[1].question == "next")
         #expect(model.turns[1].answer == "done")
+    }
+
+    @Test("a length stop marks the turn truncated without an error")
+    func truncatedTurnMarksFlag() async throws {
+        let model = makeViewModel(.reply(["cut"]), finishReason: .length)
+
+        model.question = "hello"
+        model.ask()
+        try await waitUntil { model.turns.first?.isTruncated == true }
+
+        #expect(model.turns[0].answer == "cut")
+        #expect(model.turns[0].isPending == false)
+        #expect(model.errorMessage == nil)
     }
 
     @Test("newChat clears the transcript")

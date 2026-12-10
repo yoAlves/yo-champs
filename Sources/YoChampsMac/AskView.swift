@@ -104,6 +104,14 @@ struct AskView: View {
                                     )
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
+
+                                if turn.isTruncated {
+                                    Text("Answer cut off at the output limit.")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .accessibilityLabel("The answer was cut off at the output limit.")
+                                        .accessibilityIdentifier("truncatedNotice")
+                                }
                             }
                         }
                     }

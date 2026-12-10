@@ -27,7 +27,10 @@ struct LLMContractsTests {
             promptTokens: 1,
             completionTokens: 2
         )))
-        #expect(LLMEvent.done == .done)
+        #expect(LLMEvent.done(.length) == .done(.length))
+        #expect(LLMEvent.done(.length) != .done(.stop))
+        #expect(FinishReason.other("x") != .other("y"))
+        #expect(FinishReason.other(nil) == .other(nil))
     }
 
     @Test("errors are equatable and readable")

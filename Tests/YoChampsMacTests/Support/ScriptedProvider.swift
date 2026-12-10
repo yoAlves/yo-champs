@@ -11,15 +11,17 @@ final class ScriptedProvider: LLMProvider, @unchecked Sendable {
     }
 
     private let modes: [Mode]
+    private let finishReason: FinishReason
     private let lock = NSLock()
     private var index = 0
 
-    init(_ modes: [Mode]) {
+    init(_ modes: [Mode], finishReason: FinishReason = .stop) {
         self.modes = modes
+        self.finishReason = finishReason
     }
 
-    convenience init(_ mode: Mode) {
-        self.init([mode])
+    convenience init(_ mode: Mode, finishReason: FinishReason = .stop) {
+        self.init([mode], finishReason: finishReason)
     }
 
     func stream(_ request: LLMRequest) -> AsyncThrowingStream<LLMEvent, Error> {
@@ -27,6 +29,7 @@ final class ScriptedProvider: LLMProvider, @unchecked Sendable {
         let mode = modes[min(index, modes.count - 1)]
         index += 1
         lock.unlock()
+        let finishReason = finishReason
 
         return AsyncThrowingStream { continuation in
             let producer = Task {
@@ -36,7 +39,7 @@ final class ScriptedProvider: LLMProvider, @unchecked Sendable {
                         for chunk in chunks {
                             continuation.yield(.textDelta(chunk))
                         }
-                        continuation.yield(.done)
+                        continuation.yield(.done(finishReason))
                         continuation.finish()
                     case let .block(chunk):
                         continuation.yield(.textDelta(chunk))

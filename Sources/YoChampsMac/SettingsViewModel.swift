@@ -224,7 +224,7 @@ final class SettingsViewModel: ObservableObject {
             let request = try LLMRequest(
                 model: selection.model,
                 messages: [.init(role: .user, content: "Reply with OK")],
-                maxTokens: 256,
+                maxTokens: LLMDefaults.maxOutputTokens,
                 reasoningEffort: selection.effort,
                 headers: requestHeaders
             )

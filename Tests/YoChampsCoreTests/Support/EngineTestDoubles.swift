@@ -31,20 +31,28 @@ struct SpyProvider: LLMProvider {
     let recorder: RequestRecorder
     let behavior: Behavior
     let termination: TerminationRecorder?
+    let finishReason: FinishReason
+    let usage: LLMUsage?
 
     init(
         recorder: RequestRecorder = RequestRecorder(),
         behavior: Behavior,
-        termination: TerminationRecorder? = nil
+        termination: TerminationRecorder? = nil,
+        finishReason: FinishReason = .stop,
+        usage: LLMUsage? = nil
     ) {
         self.recorder = recorder
         self.behavior = behavior
         self.termination = termination
+        self.finishReason = finishReason
+        self.usage = usage
     }
 
     func stream(_ request: LLMRequest) -> AsyncThrowingStream<LLMEvent, Error> {
         recorder.record(request)
         let behavior = behavior
+        let finishReason = finishReason
+        let usage = usage
 
         return AsyncThrowingStream { continuation in
             let producer = Task {
@@ -56,7 +64,10 @@ struct SpyProvider: LLMProvider {
                         for chunk in chunks {
                             continuation.yield(.textDelta(chunk))
                         }
-                        continuation.yield(.done)
+                        if let usage {
+                            continuation.yield(.usage(usage))
+                        }
+                        continuation.yield(.done(finishReason))
                         continuation.finish()
                     case let .blockingReply(chunks):
                         for (index, chunk) in chunks.enumerated() {
@@ -65,7 +76,10 @@ struct SpyProvider: LLMProvider {
                             }
                             continuation.yield(.textDelta(chunk))
                         }
-                        continuation.yield(.done)
+                        if let usage {
+                            continuation.yield(.usage(usage))
+                        }
+                        continuation.yield(.done(finishReason))
                         continuation.finish()
                     }
                 } catch {

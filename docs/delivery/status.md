@@ -21,6 +21,22 @@ plus O16/O17 are the next refinement round.
 **Open:** evals, injection fixtures, performance report, `make release-dry-run`,
 recorded demo, public checklist. V0.1 features stay out of this release.
 
+## Output token budget — 2026-12-10
+
+**State:** implemented on `feature/output-token-budget`; PR pending.
+**Decision:** ADR [0014](../decisions/0014-output-token-budget.md) (D31).
+**Change:** `CompanionEngine` caps every turn at 8192 output tokens
+(`LLMDefaults.maxOutputTokens`); the provider maps `finish_reason` into
+`FinishReason` and sends `stream_options: {include_usage: true}`; `.truncated`
+shows a quiet note in Ask instead of failing; token counts are logged privately;
+the connection probe uses the same cap.
+**Gate:** `make verify` exit 0 — SwiftLint 0 violations in 77 files;
+75 + 4 + 25 + 103 tests passed; app build; `validated 1 pack(s)`;
+`no leaks found`. `make provider-check` exit 0 (`provider-check: OK`).
+**Review:** whole-branch `@reviewer` — 1 important fixed (the shared provider
+contract keeps the terminal `.done` assertion), 4 suggestions reported and
+non-blocking; focused re-review `ADDRESSED`.
+
 ## UI gate — xcodeproj drift (2026-12-09)
 
 **Problem:** the committed `YoChamps.xcodeproj` missed

@@ -37,14 +37,17 @@ Only the provider request, sent to the base URL in the selected profile:
 | `model` | model id configured in the profile |
 | `messages` | the system prompt and the user/assistant turns in the conversation |
 | `stream` | always `true` |
-| `max_tokens` | optional generation limit |
+| `max_tokens` | output cap, always `8192` (ADR 0014) |
 | `temperature` | optional sampling value |
 | `reasoning_effort` | optional effort variant from the profile; no user content |
+| `stream_options` | always `{"include_usage": true}`; asks for token counts only, no content |
 | headers | the profile’s non-secret headers, `Content-Type: application/json`, and `Authorization: Bearer <key>` added from the Keychain at send time |
 
 The body never carries file paths, Keychain references, conversation IDs,
-telemetry fields or app/user identity. The provider itself adds no
-`Authorization` header: credentials come from the request headers.
+telemetry fields or app/user identity. Token counts returned by the provider
+are logged locally with `privacy: .private` and are never persisted. The
+provider itself adds no `Authorization` header: credentials come from the
+request headers.
 
 On relaunch the visible transcript starts empty, but the stored history is still
 loaded: the next ask sends up to 12 recent complete turns (within the context

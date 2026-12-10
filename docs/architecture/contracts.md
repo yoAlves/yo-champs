@@ -31,10 +31,18 @@ public struct LLMMessage: Codable, Sendable, Equatable {
     public let content: String
 }
 
+public enum FinishReason: Sendable, Equatable {
+    case stop
+    case length
+    case contentFilter
+    case toolCalls
+    case other(String?)
+}
+
 public enum LLMEvent: Sendable, Equatable {
     case textDelta(String)
     case usage(LLMUsage)
-    case done
+    case done(FinishReason)
 }
 
 public struct LLMUsage: Codable, Sendable, Equatable {
@@ -61,7 +69,11 @@ detail Core carries is `LLMError.server(status:)` for an unmapped 5xx.
 owns the network boundary — and the retry delay/timeouts are configured data.
 `LLMRequest.reasoningEffort` is an optional free-form string: the
 OpenAI-compatible client sends it verbatim as the top-level `reasoning_effort`
-field, and the key is absent from the body when it is `nil`.
+field, and the key is absent from the body when it is `nil`. `CompanionEngine`
+sets `maxTokens` to `LLMDefaults.maxOutputTokens` (8192, ADR 0014), sent as
+`max_tokens`; every request also carries
+`stream_options: {"include_usage": true}`, and a reported usage arrives as
+`LLMEvent.usage` before `.done`.
 Descriptions are display-safe: provider payload text is never echoed.
 
 ```swift
@@ -91,8 +103,12 @@ The transport applies `timeout`, its `body` is single-consumer and must cancel
 its underlying task when iteration stops; `connection` messages are shown to
 users and must never include request or response payloads. Retries apply only
 to 5xx responses and transport errors, paced by the injected clock; 429, 401,
-404 and cancellation are never retried. `.done` is emitted only after the
-response has been fully validated and contained text.
+404 and cancellation are never retried. `.done(FinishReason)` is emitted only
+after the response has been fully validated and contained text. The provider
+maps wire stop reasons (`stop`, `length`, `content_filter`, `tool_calls`) into
+the enum; an unknown value becomes `.other(raw)` and a missing one
+`.other(nil)`, so a truncated turn is never silent. Core never sees wire
+strings.
 
 ## Agent
 
@@ -126,7 +142,9 @@ public enum CompanionState: String, Codable, Sendable, CaseIterable {
 
 `CompanionEngine` accepts a question, builds context, calls the provider and
 emits text deltas plus state changes through an `AsyncStream`. The model never
-chooses animation keywords.
+chooses animation keywords. When the provider stops with `.length`, the engine
+emits `.truncated` before `.completed`: the partial answer is stored normally
+and the shell shows a quiet note instead of an error.
 
 ## Context
 

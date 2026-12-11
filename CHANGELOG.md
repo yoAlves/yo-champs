@@ -11,10 +11,12 @@ until the public contract stabilizes.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-11
+
 ### Changed
 
 - The `ui` workflow regenerates `YoChamps.xcodeproj` from `project.yml` before the XCUITest run; `make xcodeproj` exposes the same step locally.
-- Turns cap their output at 8192 tokens; a cut answer shows a quiet note instead of streaming to the provider default.
+- Turns cap their output at 8192 tokens, and the connection probe uses the same cap instead of 256; a cut answer shows a quiet note instead of streaming to the provider default.
 
 ### Added
 
@@ -23,6 +25,7 @@ until the public contract stabilizes.
 
 ### Fixed
 
+- A provider 400 response reports the provider's error detail instead of a generic failure.
 - The `ui` XCUITest build includes `CompanionAgentFactory.swift` again; `YoChamps.xcodeproj` is regenerated from `project.yml`.
 
 ## [0.1.2] - 2026-11-19
@@ -116,7 +119,8 @@ starts in M1.
 - Project `AGENTS.md`, `opencode.jsonc`, `.gitignore`, `.env.example`,
   `.gitleaks.toml`, LICENSE, ASSETS.md, SECURITY.md.
 
-[Unreleased]: https://github.com/yoAlves/yo-champs/compare/v0.1.2...main
+[Unreleased]: https://github.com/yoAlves/yo-champs/compare/v0.1.3...main
+[0.1.3]: https://github.com/yoAlves/yo-champs/releases/tag/v0.1.3
 [0.1.2]: https://github.com/yoAlves/yo-champs/releases/tag/v0.1.2
 [0.1.1]: https://github.com/yoAlves/yo-champs/releases/tag/v0.1.1
 [0.1.0]: https://github.com/yoAlves/yo-champs/releases/tag/v0.1.0

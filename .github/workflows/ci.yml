@@ -61,7 +61,19 @@ jobs:
         run: brew install gitleaks
       - name: install swiftlint and swiftformat
         if: steps.docs.outputs.docs_only != 'true'
-        run: brew install swiftlint swiftformat
+        env:
+          # Pinned: the Homebrew formula moved to 0.64.8, whose rule changes
+          # flag files the repo formats cleanly under 0.64.7 (the local version).
+          SWIFTFORMAT_VERSION: 0.64.7
+          SWIFTFORMAT_SHA256: e82e224325cbd3403fc7b68caf6c917926dc106de3af875fca4b87e3c4634038
+        run: |
+          brew install swiftlint
+          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/swiftformat.zip"
+          echo "$SWIFTFORMAT_SHA256  $RUNNER_TEMP/swiftformat.zip" | shasum -a 256 -c -
+          unzip -q -o "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP/swiftformat"
+          echo "$RUNNER_TEMP/swiftformat" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/swiftformat/swiftformat" --version
       - name: make secrets
         run: make secrets
       - name: make ci

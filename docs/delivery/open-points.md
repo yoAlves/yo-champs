@@ -34,6 +34,10 @@ suite, a day), **L** (design work or a cross-module change).
 | O18 | `ConversationRetention`'s doc comment promises no assistant answer without its question, which an odd legacy array can violate | Backlog | S | `Sources/YoChampsCore/Conversation/ConversationRetention.swift` |
 | O19 | Answers using `*italic*` or `<u>...</u>` render with literal markers: the parser only knows `**bold**`, `_italic_` and `~~strikethrough~~`, and V0 has no underline. Accept the common syntax / add underline, or steer the system prompt to the supported subset | Should | M | `Sources/YoChampsCore/Text/MarkdownParser.swift`, `Tests/YoChampsCoreTests/MarkdownParserTests.swift`; repro: `**negrito**, *itálico* e <u>sublinhado</u>` |
 | O20 | Intermittent HTTP 400 from the OpenCode Go gateway when a top-level `reasoning_effort` is sent for `deepseek-v4.1-flash`: `low`/`medium`/`high` failed first, then `low` connected with the same wire shape after PR #32 surfaced the raw error body. Root cause still unknown; decide whether a gateway-specific shape or gate is needed | Should | M | Settings A/B on 2026-11-19; PR [#32](https://github.com/yoAlves/yo-champs/pull/32); research report `reports/Effort no OpenCode Go.md` |
+| O21 | `ChatChunk.choices` is non-optional in the SSE decoder, so a usage-only chunk from a non-conformant server fails the turn instead of being ignored | Should | S | `Sources/YoChampsProviders/OpenAICompatibleProvider.swift` |
+| O22 | ADR 0014 does not state the reasoning-only cut path: a turn that spends the whole budget on reasoning ends as `emptyResponse`, without the truncation note | Backlog | S | `docs/decisions/0014-output-token-budget.md` |
+| O23 | `max_tokens` vs `max_completion_tokens` for OpenAI reasoning-era profiles is undocumented; the client always sends `max_tokens` | Backlog | S | `Sources/YoChampsProviders/OpenAICompatibleProvider.swift`; ADR 0014 |
+| O24 | The truncation view-model test reads `turns[0].isPending` directly instead of awaiting the async turn, so it can race | Backlog | S | `Tests/YoChampsMacTests/CompanionViewModelTests.swift` |
 
 ## Closed
 

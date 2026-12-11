@@ -1,9 +1,10 @@
 # Status
 
-## Current state (2026-12-09)
+## Current state (2026-12-11)
 
-**Version:** 0.1.2 — release cut on `feature/provider-reasoning-effort`; tag
-`v0.1.2` follows the merge. The previous release is `v0.1.1` on `fdbda00`.
+**Version:** 0.1.3 — release cut on `release/v0.1.3`; tag `v0.1.3` follows the
+merge. `v0.1.2` shipped without a tag and is tagged retroactively on its PR #31
+merge commit (`50cbc6b`); `v0.1.1` is on `6f8be88`.
 **Milestones:** M0–M3 complete and merged. M4 hardening is an open
 post-release backlog (release ruling in `milestones/M4.md`).
 **App:** functional V0 loop — menu bar, ⌥⌘K, streaming Markdown answers with
@@ -41,9 +42,10 @@ Pending and block the PR. Skipping a step keeps the job and its required status.
 reduced gate: `core (linux)` skipped `swift test` and `app + gates (macos)`
 installed only gitleaks and ran `make secrets`.
 
-## Output token budget — 2026-12-10
+## v0.1.3 — output token budget (2026-12-11)
 
-**State:** implemented on `feature/output-token-budget`; PR [#38](https://github.com/yoAlves/yo-champs/pull/38).
+**State:** merged on `main` via PR [#38](https://github.com/yoAlves/yo-champs/pull/38) (`9c71348`); release cut on `release/v0.1.3`.
+**Release notes:** `releases/v0.1.3.md`.
 **Decision:** ADR [0014](../decisions/0014-output-token-budget.md) (D31).
 **Change:** `CompanionEngine` caps every turn at 8192 output tokens
 (`LLMDefaults.maxOutputTokens`); the provider maps `finish_reason` into
@@ -81,7 +83,7 @@ project without failing the UI signal.
 
 ## v0.1.2 — provider reasoning effort (2026-11-19)
 
-**State:** release cut on `feature/provider-reasoning-effort`; merge and tag pending.
+**State:** merged on `main` as `50cbc6b`; tagged retroactively on 2026-12-11 with the v0.1.3 cut.
 **Release notes:** `releases/v0.1.2.md`.
 **Gate:** `make verify` and `make provider-check` green on the branch.
 

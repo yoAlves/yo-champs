@@ -5,10 +5,9 @@ real, provider-agnostic LLM underneath. V0 answers short questions in a chat
 panel with an original paperclip character named **Champ** embedded in the
 header. Answers render Markdown, and selecting answer or question text copies it.
 
-**Status:** v0.1.0 plus the 2026-11-19 post-release hardening (history cap and
-file modes, HTTPS outside loopback, Markdown answers with copy on select, new
-Ask header, `ui` workflow). M4 hardening is still a post-release backlog;
-see `docs/delivery/status.md`.
+**Status:** v0.1.3 (output-token budget and visible truncation, local usage
+diagnostics, docs-only CI; on top of the 2026-11-19 post-release hardening). M4
+hardening is still a post-release backlog; see `docs/delivery/status.md`.
 
 > Fan-spirited project with an original character. Not affiliated with or
 > endorsed by Microsoft. No Microsoft assets are included. Code is MIT;
@@ -60,7 +59,7 @@ Read `docs/architecture/overview.md` and the ADRs in `docs/decisions/`.
 | `docs/delivery/milestones/` | Binding contracts M0–M4 |
 | `docs/delivery/status.md` | Current milestone, gate, evidence |
 | `docs/delivery/open-points.md` | Tracked technical debt: severity, size, evidence |
-| `docs/delivery/releases/` | Release notes (M0, v0.1.0, v0.1.1, v0.1.2) |
+| `docs/delivery/releases/` | Release notes (M0, v0.1.0, v0.1.1, v0.1.2, v0.1.3) |
 | `docs/architecture/` | Module graph, contracts, data/versioning, pack format |
 | `docs/decisions/` | Decision log and ADRs |
 | `docs/security/` | Threat model, data and privacy, prompt injection, MCP policy |

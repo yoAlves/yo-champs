@@ -62,7 +62,7 @@ Transport: HTTPS outside loopback. Plain `http` is rejected unless the host is
 
 ## What the app never does
 
-- No telemetry, analytics, crash reporting or usage metrics.
+- No telemetry, analytics, crash reporting or remote usage metrics.
 - No backend, account, cloud sync or remote config.
 - No auto-update; releases are installed manually.
 - No reading of other apps’ data, screen content or clipboard in V0.

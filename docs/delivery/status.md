@@ -55,6 +55,10 @@ the connection probe uses the same cap.
 **Gate:** `make verify` exit 0 — SwiftLint 0 violations in 77 files;
 75 + 4 + 25 + 103 tests passed; app build; `validated 1 pack(s)`;
 `no leaks found`. `make provider-check` exit 0 (`provider-check: OK`).
+**CI toolchain:** SwiftFormat pinned to `0.64.7` in the macOS gate (official
+release asset + SHA-256, prepended to `PATH`) by PR
+[#40](https://github.com/yoAlves/yo-champs/pull/40) (`3f05f82`); the Homebrew
+formula had moved to `0.64.8` and flagged three untouched files.
 **Review:** whole-branch `@reviewer` — 1 important fixed (the shared provider
 contract keeps the terminal `.done` assertion), 4 suggestions reported and
 non-blocking; focused re-review `ADDRESSED`.
